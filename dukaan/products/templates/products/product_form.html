@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if object %}Edit{% else %}Add{% endif %} Product - Dukaan{% endblock %}
+{% block page_title %}{% if object %}Edit Product{% else %}Add Product{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+                {% if object %}Edit Product{% else %}Add New Product{% endif %}
+            </h2>
+        </div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data" class="space-y-6">
+                {% csrf_token %}
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Product Name -->
+                    <div class="md:col-span-2">
+                        <label class="form-label">{{ form.name.label }}</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                            <p class="mt-1 text-sm text-danger-600">{{ form.name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Category -->
+                    <div>
+                        <label class="form-label">{{ form.category.label }}</label>
+                        {{ form.category }}
+                        {% if form.category.errors %}
+                            <p class="mt-1 text-sm text-danger-600">{{ form.category.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- SKU -->
+                    <div>
+                        <label class="form-label">{{ form.sku.label }}</label>
+                        {{ form.sku }}
+                        {% if form.sku.errors %}
+                            <p class="mt-1 text-sm text-danger-600">{{ form.sku.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Barcode -->
+                    <div>
+                        <label class="form-label">{{ form.barcode.label }}</label>
+                        {{ form.barcode }}
+                        {% if form.barcode.errors %}
+                            <p class="mt-1 text-sm text-danger-600">{{ form.barcode.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Purchase Price -->
+                    <div>
+                        <label class="form-label">{{ form.purchase_price.label }}</label>
+                        {{ form.purchase_price }}
+                        {% if form.purchase_price.errors %}
+                            <p class="mt-1 text-sm text-danger-600">{{ form.purchase_price.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Selling Price -->
+                    <div>
+                        <label class="form-label">{{ form.selling_price.label }}</label>
+                        {{ form.selling_price }}
+                        {% if form.selling_price.errors %}
+                            <p class="mt-1 text-sm text-danger-600">{{ form.selling_price.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Current Stock -->
+                    <div>
+                        <label class="form-label">{{ form.current_stock.label }}</label>
+                        {{ form.current_stock }}
+                        {% if form.current_stock.errors %}
+                            <p class="mt-1 text-sm text-danger-600">{{ form.current_stock.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Minimum Stock -->
+                    <div>
+                        <label class="form-label">{{ form.minimum_stock.label }}</label>
+                        {{ form.minimum_stock }}
+                        {% if form.minimum_stock.errors %}
+                            <p class="mt-1 text-sm text-danger-600">{{ form.minimum_stock.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Product Image -->
+                    <div class="md:col-span-2">
+                        <label class="form-label">{{ form.image.label }}</label>
+                        {{ form.image }}
+                        {% if form.image.errors %}
+                            <p class="mt-1 text-sm text-danger-600">{{ form.image.errors.0 }}</p>
+                        {% endif %}
+                        {% if object and object.image %}
+                            <div class="mt-2">
+                                <img src="{{ object.image.url }}" alt="{{ object.name }}" class="w-32 h-32 object-cover rounded-lg">
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description -->
+                    <div class="md:col-span-2">
+                        <label class="form-label">{{ form.description.label }}</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <p class="mt-1 text-sm text-danger-600">{{ form.description.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Active Status -->
+                    <div class="md:col-span-2">
+                        <div class="flex items-center">
+                            {{ form.is_active }}
+                            <label for="{{ form.is_active.id_for_label }}" class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                                {{ form.is_active.label }}
+                            </label>
+                        </div>
+                        {% if form.is_active.errors %}
+                            <p class="mt-1 text-sm text-danger-600">{{ form.is_active.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <a href="{% url 'products:list' %}" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        {% if object %}Update Product{% else %}Create Product{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

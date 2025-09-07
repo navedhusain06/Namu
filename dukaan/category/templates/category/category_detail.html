@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ category.name }} - Dukaan{% endblock %}
+{% block page_title %}{{ category.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <!-- Category Header -->
+    <div class="card">
+        <div class="card-body">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ category.name }}</h1>
+                    {% if category.description %}
+                        <p class="text-gray-600 dark:text-gray-400 mt-2">{{ category.description }}</p>
+                    {% endif %}
+                    <p class="text-sm text-gray-500 dark:text-gray-500 mt-2">Created on {{ category.created_at|date:"F d, Y" }}</p>
+                </div>
+                <div class="flex gap-3">
+                    <a href="{% url 'category:update' category.pk %}" class="btn btn-primary">Edit Category</a>
+                    <a href="{% url 'category:list' %}" class="btn btn-secondary">Back to Categories</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="w-12 h-12 bg-primary-100 dark:bg-primary-900/20 rounded-xl flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-6 h-6 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white">{{ category.products.count }}</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Total Products</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="w-12 h-12 bg-success-100 dark:bg-success-900/20 rounded-xl flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-6 h-6 text-success-600 dark:text-success-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white">{{ category.products.filter|length }}</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Active Products</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="w-12 h-12 bg-warning-100 dark:bg-warning-900/20 rounded-xl flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-6 h-6 text-warning-600 dark:text-warning-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white">₹{{ category.total_value|floatformat:2|intcomma }}</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Total Value</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Products in this Category -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Products in this Category</h3>
+        </div>
+        <div class="card-body">
+            {% if category.products.all %}
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {% for product in category.products.all %}
+                    <div class="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 hover:shadow-md transition-shadow duration-200">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-gray-900 dark:text-white">{{ product.name }}</h4>
+                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">SKU: {{ product.sku }}</p>
+                                <div class="flex items-center justify-between mt-3">
+                                    <span class="text-sm font-medium text-gray-900 dark:text-white">₹{{ product.selling_price|floatformat:2 }}</span>
+                                    <span class="text-sm {% if product.is_low_stock %}text-danger-600{% else %}text-success-600{% endif %}">
+                                        Stock: {{ product.current_stock }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex gap-2">
+                            <a href="{% url 'products:detail' product.pk %}" class="btn btn-secondary btn-sm flex-1">View</a>
+                            <a href="{% url 'products:update' product.pk %}" class="btn btn-primary btn-sm flex-1">Edit</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-12">
+                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                    </svg>
+                    <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No products found</h3>
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">This category doesn't have any products yet.</p>
+                    <div class="mt-6">
+                        <a href="{% url 'products:create' %}" class="btn btn-primary">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            Add Product
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if object %}Edit{% else %}Add{% endif %} Customer - Dukaan{% endblock %}
+{% block page_title %}{% if object %}Edit Customer{% else %}Add Customer{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+                {% if object %}Edit Customer{% else %}Add New Customer{% endif %}
+            </h2>
+        </div>
+        <div class="card-body">
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Customer Name -->
+                    <div>
+                        <label class="form-label">Customer Name</label>
+                        <input type="text" name="name" value="{{ form.name.value|default:'' }}" 
+                               class="form-input" placeholder="Enter customer name" required>
+                    </div>
+
+                    <!-- Phone -->
+                    <div>
+                        <label class="form-label">Phone Number</label>
+                        <input type="text" name="phone" value="{{ form.phone.value|default:'' }}" 
+                               class="form-input" placeholder="Enter phone number" required>
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label class="form-label">Email Address</label>
+                        <input type="email" name="email" value="{{ form.email.value|default:'' }}" 
+                               class="form-input" placeholder="Enter email address">
+                    </div>
+
+                    <!-- Credit Limit -->
+                    <div>
+                        <label class="form-label">Credit Limit (₹)</label>
+                        <input type="number" name="credit_limit" value="{{ form.credit_limit.value|default:0 }}" 
+                               class="form-input" step="0.01" min="0" placeholder="Enter credit limit">
+                    </div>
+
+                    <!-- Current Balance -->
+                    <div>
+                        <label class="form-label">Current Balance (₹)</label>
+                        <input type="number" name="current_balance" value="{{ form.current_balance.value|default:0 }}" 
+                               class="form-input" step="0.01" placeholder="Enter current balance">
+                    </div>
+                </div>
+
+                <!-- Address -->
+                <div>
+                    <label class="form-label">Address</label>
+                    <textarea name="address" rows="3" class="form-input" placeholder="Enter customer address">{{ form.address.value|default:'' }}</textarea>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <a href="{% url 'customer:list' %}" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        {% if object %}Update Customer{% else %}Create Customer{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

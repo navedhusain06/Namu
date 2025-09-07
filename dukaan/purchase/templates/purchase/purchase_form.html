@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if object %}Edit{% else %}New{% endif %} Purchase - Dukaan{% endblock %}
+{% block page_title %}{% if object %}Edit Purchase{% else %}New Purchase{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+                {% if object %}Edit Purchase{% else %}Create New Purchase{% endif %}
+            </h2>
+        </div>
+        <div class="card-body">
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Supplier Info -->
+                    <div>
+                        <label class="form-label">Supplier Name</label>
+                        <input type="text" name="supplier_name" value="{{ form.supplier_name.value|default:'' }}" 
+                               class="form-input" placeholder="Enter supplier name">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">Supplier Phone</label>
+                        <input type="text" name="supplier_phone" value="{{ form.supplier_phone.value|default:'' }}" 
+                               class="form-input" placeholder="Enter phone number">
+                    </div>
+                    
+                    <!-- Purchase Details -->
+                    <div>
+                        <label class="form-label">Invoice Number</label>
+                        <input type="text" name="invoice_number" value="{{ form.invoice_number.value|default:'' }}" 
+                               class="form-input" placeholder="Enter invoice number">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">Total Amount</label>
+                        <input type="number" name="total_amount" value="{{ form.total_amount.value|default:'' }}" 
+                               class="form-input" step="0.01" min="0">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">Paid Amount</label>
+                        <input type="number" name="paid_amount" value="{{ form.paid_amount.value|default:0 }}" 
+                               class="form-input" step="0.01" min="0">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="completed" {% if form.status.value == 'completed' %}selected{% endif %}>Completed</option>
+                            <option value="pending" {% if form.status.value == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="cancelled" {% if form.status.value == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">Purchase Date</label>
+                        <input type="datetime-local" name="purchase_date" 
+                               value="{{ form.purchase_date.value|default:'' }}" class="form-input">
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <a href="{% url 'purchase:list' %}" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        {% if object %}Update Purchase{% else %}Create Purchase{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if object %}Edit{% else %}Add{% endif %} Category - Dukaan{% endblock %}
+{% block page_title %}{% if object %}Edit Category{% else %}Add Category{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+                {% if object %}Edit Category{% else %}Add New Category{% endif %}
+            </h2>
+        </div>
+        <div class="card-body">
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                
+                <div>
+                    <label class="form-label">Category Name</label>
+                    <input type="text" name="name" value="{{ form.name.value|default:'' }}" 
+                           class="form-input" placeholder="Enter category name" required>
+                </div>
+
+                <div>
+                    <label class="form-label">Description</label>
+                    <textarea name="description" rows="4" class="form-input" placeholder="Enter category description">{{ form.description.value|default:'' }}</textarea>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <a href="{% url 'category:list' %}" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        {% if object %}Update Category{% else %}Create Category{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

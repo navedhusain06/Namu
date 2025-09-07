@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if object %}Edit{% else %}New{% endif %} Sale - Dukaan{% endblock %}
+{% block page_title %}{% if object %}Edit Sale{% else %}New Sale{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+                {% if object %}Edit Sale{% else %}Create New Sale{% endif %}
+            </h2>
+        </div>
+        <div class="card-body">
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Customer Info -->
+                    <div>
+                        <label class="form-label">Customer Name</label>
+                        <input type="text" name="customer_name" value="{{ form.customer_name.value|default:'' }}" 
+                               class="form-input" placeholder="Enter customer name">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">Customer Phone</label>
+                        <input type="text" name="customer_phone" value="{{ form.customer_phone.value|default:'' }}" 
+                               class="form-input" placeholder="Enter phone number">
+                    </div>
+                    
+                    <!-- Sale Details -->
+                    <div>
+                        <label class="form-label">Total Amount</label>
+                        <input type="number" name="total_amount" value="{{ form.total_amount.value|default:'' }}" 
+                               class="form-input" step="0.01" min="0">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">Discount Amount</label>
+                        <input type="number" name="discount_amount" value="{{ form.discount_amount.value|default:0 }}" 
+                               class="form-input" step="0.01" min="0">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">Paid Amount</label>
+                        <input type="number" name="paid_amount" value="{{ form.paid_amount.value|default:'' }}" 
+                               class="form-input" step="0.01" min="0">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">Payment Method</label>
+                        <select name="payment_method" class="form-select">
+                            <option value="cash" {% if form.payment_method.value == 'cash' %}selected{% endif %}>Cash</option>
+                            <option value="card" {% if form.payment_method.value == 'card' %}selected{% endif %}>Card</option>
+                            <option value="upi" {% if form.payment_method.value == 'upi' %}selected{% endif %}>UPI</option>
+                            <option value="credit" {% if form.payment_method.value == 'credit' %}selected{% endif %}>Credit</option>
+                            <option value="mixed" {% if form.payment_method.value == 'mixed' %}selected{% endif %}>Mixed</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="completed" {% if form.status.value == 'completed' %}selected{% endif %}>Completed</option>
+                            <option value="pending" {% if form.status.value == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="cancelled" {% if form.status.value == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">Sale Date</label>
+                        <input type="datetime-local" name="sale_date" 
+                               value="{{ form.sale_date.value|default:'' }}" class="form-input">
+                    </div>
+                </div>
+                
+                <!-- Form Actions -->
+                <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <a href="{% url 'sales:list' %}" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        {% if object %}Update Sale{% else %}Create Sale{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

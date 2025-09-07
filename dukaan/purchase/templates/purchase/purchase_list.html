@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Purchase - Dukaan{% endblock %}
+{% block page_title %}Purchase{% endblock %}
+
+{% block content %}
+{% csrf_token %}
+<div class="space-y-6">
+    <!-- Header with Actions -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Purchase</h1>
+            <p class="text-gray-600 dark:text-gray-400">Manage your purchase transactions</p>
+        </div>
+        <div class="flex gap-3">
+            <button type="button" onclick="selectAllPurchases()" class="btn btn-secondary">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Select All
+            </button>
+            <button type="button" onclick="bulkDeletePurchases()" class="btn btn-danger" id="bulkDeleteBtn" disabled>
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+                Delete Selected
+            </button>
+            <a href="{% url 'purchase:create' %}" class="btn btn-primary">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                New Purchase
+            </a>
+        </div>
+    </div>
+
+    <!-- Purchase Table -->
+    {% if purchases %}
+        <div class="card">
+            <div class="overflow-x-auto">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>
+                                <input type="checkbox" class="w-4 h-4 text-primary-600 bg-gray-100 border-gray-300 rounded focus:ring-primary-500 dark:focus:ring-primary-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" 
+                                       onchange="toggleAllPurchases(this)">
+                            </th>
+                            <th>Purchase ID</th>
+                            <th>Supplier</th>
+                            <th>Date</th>
+                            <th>Total Amount</th>
+                            <th>Paid Amount</th>
+                            <th>Due Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for purchase in purchases %}
+                        <tr>
+                            <td>
+                                <input type="checkbox" class="purchase-checkbox w-4 h-4 text-primary-600 bg-gray-100 border-gray-300 rounded focus:ring-primary-500 dark:focus:ring-primary-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" 
+                                       value="{{ purchase.pk }}" onchange="updateBulkDeleteButton()">
+                            </td>
+                            <td class="font-medium">#{{ purchase.id }}</td>
+                            <td>{{ purchase.supplier_name }}</td>
+                            <td>{{ purchase.purchase_date|date:"M d, Y H:i" }}</td>
+                            <td class="font-semibold text-primary-600">₹{{ purchase.total_amount|floatformat:2|intcomma }}</td>
+                            <td class="font-semibold text-success-600">₹{{ purchase.paid_amount|floatformat:2|intcomma }}</td>
+                            <td class="font-semibold {% if purchase.due_amount > 0 %}text-danger-600{% else %}text-gray-600{% endif %}">
+                                ₹{{ purchase.due_amount|floatformat:2|intcomma }}
+                            </td>
+                            <td>
+                                {% if purchase.status == 'completed' %}
+                                    <span class="badge badge-success">Completed</span>
+                                {% elif purchase.status == 'pending' %}
+                                    <span class="badge badge-warning">Pending</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="flex gap-2">
+                                    <a href="{% url 'purchase:detail' purchase.pk %}" class="btn btn-secondary btn-sm">View</a>
+                                    <a href="{% url 'purchase:update' purchase.pk %}" class="btn btn-primary btn-sm">Edit</a>
+                                    <a href="{% url 'purchase:delete' purchase.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+            <div class="flex justify-center">
+                <nav class="flex items-center space-x-2">
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}" 
+                           class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700">
+                            Previous
+                        </a>
+                    {% endif %}
+                    
+                    <span class="px-3 py-2 text-sm font-medium text-gray-700 bg-primary-50 border border-primary-300 rounded-md dark:bg-primary-900 dark:border-primary-700 dark:text-primary-200">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
+                    
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}" 
+                           class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700">
+                            Next
+                        </a>
+                    {% endif %}
+                </nav>
+            </div>
+        {% endif %}
+    {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-12">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m6-5v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6m8 0V9a2 2 0 00-2-2H9a2 2 0 00-2 2v4.01"></path>
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No purchases found</h3>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Get started by creating a new purchase.</p>
+            <div class="mt-6">
+                <a href="{% url 'purchase:create' %}" class="btn btn-primary">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    New Purchase
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Bulk Delete Modal -->
+<div id="bulkDeleteModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white dark:bg-gray-800">
+        <div class="mt-3 text-center">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-danger-100 dark:bg-danger-900/20 mb-4">
+                <svg class="h-6 w-6 text-danger-600 dark:text-danger-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                </svg>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">Delete Selected Purchases</h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+                Are you sure you want to delete <span id="selectedCount">0</span> selected purchases? This action cannot be undone.
+            </p>
+            <div class="flex gap-3 justify-center">
+                <button onclick="closeBulkDeleteModal()" class="btn btn-secondary">Cancel</button>
+                <button onclick="confirmBulkDelete()" class="btn btn-danger">Delete Purchases</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateBulkDeleteButton() {
+    const checkboxes = document.querySelectorAll('.purchase-checkbox:checked');
+    const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+    const selectedCount = checkboxes.length;
+    
+    if (selectedCount > 0) {
+        bulkDeleteBtn.disabled = false;
+        bulkDeleteBtn.textContent = `Delete Selected (${selectedCount})`;
+    } else {
+        bulkDeleteBtn.disabled = true;
+        bulkDeleteBtn.textContent = 'Delete Selected';
+    }
+}
+
+function selectAllPurchases() {
+    const checkboxes = document.querySelectorAll('.purchase-checkbox');
+    const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+    
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = !allChecked;
+    });
+    
+    updateBulkDeleteButton();
+}
+
+function toggleAllPurchases(checkbox) {
+    const checkboxes = document.querySelectorAll('.purchase-checkbox');
+    checkboxes.forEach(cb => {
+        cb.checked = checkbox.checked;
+    });
+    updateBulkDeleteButton();
+}
+
+function bulkDeletePurchases() {
+    const checkboxes = document.querySelectorAll('.purchase-checkbox:checked');
+    const selectedCount = checkboxes.length;
+    
+    if (selectedCount === 0) {
+        alert('Please select at least one purchase to delete.');
+        return;
+    }
+    
+    document.getElementById('selectedCount').textContent = selectedCount;
+    document.getElementById('bulkDeleteModal').classList.remove('hidden');
+}
+
+function closeBulkDeleteModal() {
+    document.getElementById('bulkDeleteModal').classList.add('hidden');
+}
+
+function confirmBulkDelete() {
+    const checkboxes = document.querySelectorAll('.purchase-checkbox:checked');
+    const purchaseIds = Array.from(checkboxes).map(cb => cb.value);
+    
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '{% url "purchase:bulk_delete" %}';
+    
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+    if (csrfToken) {
+        form.appendChild(csrfToken.cloneNode());
+    }
+    
+    purchaseIds.forEach(id => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'purchase_ids';
+        input.value = id;
+        form.appendChild(input);
+    });
+    
+    document.body.appendChild(form);
+    form.submit();
+}
+</script>
+{% endblock %}

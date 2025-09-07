@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ product.name }} - Dukaan{% endblock %}
+{% block page_title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <!-- Product Header -->
+    <div class="card">
+        <div class="card-body">
+            <div class="flex flex-col lg:flex-row gap-6">
+                <!-- Product Image -->
+                <div class="lg:w-1/3">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                             class="w-full h-64 lg:h-80 object-cover rounded-lg">
+                    {% else %}
+                        <div class="w-full h-64 lg:h-80 bg-gray-200 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                            <svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                            </svg>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Product Info -->
+                <div class="lg:w-2/3 space-y-4">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{{ product.name }}</h1>
+                        <p class="text-lg text-gray-600 dark:text-gray-400">{{ product.category.name }}</p>
+                        {% if product.sku %}
+                            <p class="text-sm text-gray-500 dark:text-gray-500">SKU: {{ product.sku }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Stock Status -->
+                    <div class="flex items-center gap-2">
+                        {% if product.current_stock == 0 %}
+                            <span class="badge badge-danger">Out of Stock</span>
+                        {% elif product.is_low_stock %}
+                            <span class="badge badge-warning">Low Stock</span>
+                        {% else %}
+                            <span class="badge badge-success">In Stock</span>
+                        {% endif %}
+                        
+                        {% if not product.is_active %}
+                            <span class="badge badge-secondary">Inactive</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Pricing -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Purchase Price</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-white">₹{{ product.purchase_price|floatformat:2 }}</p>
+                        </div>
+                        <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Selling Price</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-white">₹{{ product.selling_price|floatformat:2 }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Stock Info -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Current Stock</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ product.current_stock }}</p>
+                        </div>
+                        <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Minimum Stock</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ product.minimum_stock }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Profit Info -->
+                    <div class="p-4 bg-success-50 dark:bg-success-900/20 rounded-lg border border-success-200 dark:border-success-800">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="text-sm text-success-600 dark:text-success-400">Profit Margin</p>
+                                <p class="text-2xl font-bold text-success-700 dark:text-success-300">{{ product.profit_margin|floatformat:1 }}%</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm text-success-600 dark:text-success-400">Stock Value</p>
+                                <p class="text-lg font-semibold text-success-700 dark:text-success-300">₹{{ product.stock_value|floatformat:2 }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex gap-3">
+                        <a href="{% url 'products:update' product.pk %}" class="btn btn-primary">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                            </svg>
+                            Edit Product
+                        </a>
+                        <a href="{% url 'products:delete' product.pk %}" class="btn btn-danger">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                            Delete Product
+                        </a>
+                        <a href="{% url 'products:list' %}" class="btn btn-secondary">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                            </svg>
+                            Back to Products
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Details -->
+    {% if product.description or product.barcode %}
+    <div class="card">
+        <div class="card-header">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Product Details</h3>
+        </div>
+        <div class="card-body">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {% if product.description %}
+                <div>
+                    <h4 class="font-medium text-gray-900 dark:text-white mb-2">Description</h4>
+                    <p class="text-gray-600 dark:text-gray-400">{{ product.description }}</p>
+                </div>
+                {% endif %}
+                
+                {% if product.barcode %}
+                <div>
+                    <h4 class="font-medium text-gray-900 dark:text-white mb-2">Barcode</h4>
+                    <p class="text-gray-600 dark:text-gray-400 font-mono">{{ product.barcode }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Product Timeline -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Product Timeline</h3>
+        </div>
+        <div class="card-body">
+            <div class="space-y-4">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center">
+                            <svg class="w-4 h-4 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">Product Created</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">{{ product.created_at|date:"F d, Y \a\t g:i A" }}</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-8 h-8 bg-success-100 rounded-full flex items-center justify-center">
+                            <svg class="w-4 h-4 text-success-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">Last Updated</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">{{ product.updated_at|date:"F d, Y \a\t g:i A" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

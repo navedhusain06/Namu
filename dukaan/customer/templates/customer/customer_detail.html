@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ customer.name }} - Dukaan{% endblock %}
+{% block page_title %}{{ customer.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <!-- Customer Header -->
+    <div class="card">
+        <div class="card-body">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                <div class="flex items-center space-x-4">
+                    <div class="w-16 h-16 bg-primary-100 dark:bg-primary-900/20 rounded-full flex items-center justify-center">
+                        <span class="text-2xl font-bold text-primary-600 dark:text-primary-400">
+                            {{ customer.name|first|upper }}
+                        </span>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ customer.name }}</h1>
+                        <p class="text-gray-600 dark:text-gray-400">{{ customer.phone }}</p>
+                        {% if customer.email %}
+                            <p class="text-sm text-gray-500 dark:text-gray-500">{{ customer.email }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <a href="{% url 'customer:update' customer.pk %}" class="btn btn-primary">Edit Customer</a>
+                    <a href="{% url 'customer:list' %}" class="btn btn-secondary">Back to Customers</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Details -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Customer Info -->
+        <div class="lg:col-span-2">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-white">Customer Information</h3>
+                </div>
+                <div class="card-body">
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Name</label>
+                                <p class="text-gray-900 dark:text-white">{{ customer.name }}</p>
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Phone</label>
+                                <p class="text-gray-900 dark:text-white">{{ customer.phone }}</p>
+                            </div>
+                            {% if customer.email %}
+                            <div>
+                                <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Email</label>
+                                <p class="text-gray-900 dark:text-white">{{ customer.email }}</p>
+                            </div>
+                            {% endif %}
+                            <div>
+                                <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Member Since</label>
+                                <p class="text-gray-900 dark:text-white">{{ customer.created_at|date:"F d, Y" }}</p>
+                            </div>
+                        </div>
+                        
+                        {% if customer.address %}
+                        <div>
+                            <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Address</label>
+                            <p class="text-gray-900 dark:text-white">{{ customer.address }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Credit Information -->
+        <div class="space-y-6">
+            <!-- Credit Summary -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-white">Credit Information</h3>
+                </div>
+                <div class="card-body">
+                    <div class="space-y-4">
+                        <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Credit Limit</p>
+                                    <p class="text-2xl font-bold text-gray-900 dark:text-white">₹{{ customer.credit_limit|floatformat:2|intcomma }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="p-4 {% if customer.current_balance > 0 %}bg-danger-50 dark:bg-danger-900/20{% else %}bg-success-50 dark:bg-success-900/20{% endif %} rounded-lg">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-sm {% if customer.current_balance > 0 %}text-danger-600 dark:text-danger-400{% else %}text-success-600 dark:text-success-400{% endif %}">Current Balance</p>
+                                    <p class="text-2xl font-bold {% if customer.current_balance > 0 %}text-danger-700 dark:text-danger-300{% else %}text-success-700 dark:text-success-300{% endif %}">
+                                        ₹{{ customer.current_balance|floatformat:2|intcomma }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="p-4 bg-primary-50 dark:bg-primary-900/20 rounded-lg">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-sm text-primary-600 dark:text-primary-400">Available Credit</p>
+                                    <p class="text-xl font-bold text-primary-700 dark:text-primary-300">
+                                        ₹{{ customer.credit_limit|add:customer.current_balance|floatformat:2|intcomma }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            {% if customer.is_credit_available %}
+                                <span class="badge badge-success">Credit Available</span>
+                            {% else %}
+                                <span class="badge badge-danger">Credit Limit Reached</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-white">Quick Actions</h3>
+                </div>
+                <div class="card-body">
+                    <div class="space-y-3">
+                        <a href="{% url 'sales:create' %}?customer={{ customer.id }}" class="btn btn-primary w-full">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                            </svg>
+                            New Sale
+                        </a>
+                        <a href="{% url 'customer:update' customer.pk %}" class="btn btn-secondary w-full">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                            </svg>
+                            Edit Customer
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
